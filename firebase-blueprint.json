@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "Event": {
+      "title": "Event",
+      "description": "A wedding or celebration room allotment workspace.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the event."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the event creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the event was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the event was last updated."
+        }
+      },
+      "required": ["title", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "A family coordinator authorized to view and manage an event.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the coordinator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["coordinator", "viewer"],
+          "description": "Access tier inside the event workspace."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional display name for the coordinator."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner/admin who added this member."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the member was added."
+        }
+      },
+      "required": ["uid", "role", "label", "addedBy", "createdAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "A hotel or guest room tracked inside the event allotment grid.",
+      "type": "object",
+      "properties": {
+        "room": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Room number or short label (e.g., 101, Suite-1)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Normal", "Deluxe", "Suite", "Family", "VIP"],
+          "description": "Room category."
+        },
+        "capacity": {
+          "type": "integer",
+          "description": "Maximum guest count for this room (1 to 50)."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional floor or view note."
+        },
+        "venueId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Optional ID of a venue document in the same event."
+        },
+        "stateMode": {
+          "type": "string",
+          "enum": ["auto", "free", "partial", "full"],
+          "description": "Manual status override or auto calculation from guest count."
+        },
+        "guests": {
+          "type": "array",
+          "description": "Bounded list (max 20) of guest entries assigned to the room."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the event owner / record owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": ["room", "category", "capacity", "note", "venueId", "stateMode", "guests", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Venue": {
+      "title": "Venue",
+      "description": "A wedding hotel, ceremony venue, or transport hub pinned on Google Maps.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User-saved name of the hotel or venue."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Formatted address or location note."
+        },
+        "placeId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Google Place ID for the location."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude (-90 to 90)."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude (-180 to 180)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["hotel", "venue", "transport", "other"],
+          "description": "Classification of the pinned location."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional shuttle, parking, or check-in note."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the event owner / record owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": ["name", "address", "placeId", "lat", "lng", "kind", "note", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Top-level wedding room allotment event workspaces."
+    },
+    "/events/{eventId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Explicitly authorized coordinators and viewers for an event."
+    },
+    "/events/{eventId}/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Individual hotel rooms and assigned guest contacts for an event."
+    },
+    "/events/{eventId}/venues/{venueId}": {
+      "schema": { "$ref": "#/entities/Venue" },
+      "description": "Wedding hotels and venues pinned via Google Maps for an event."
+    }
+  }
+}

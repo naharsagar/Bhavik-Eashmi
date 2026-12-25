@@ -1,0 +1,6 @@
+{
+  "name": "भाविक व रश्मि — रूम अलॉटमेंट",
+  "description": "भाविक व रश्मि विवाह के लिए रीयल-टाइम रूम अलॉटमेंट, मेहमान प्रबंधन और Google Maps वेन्यू लोकेटर।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
